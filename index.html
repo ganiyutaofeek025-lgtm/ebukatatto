@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ebuka Tattoo — Asaba's Premier Ink Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ─── TOKENS ─── */
+:root {
+  --bg: #f2ede6;
+  --ink: #0d0d0b;
+  --rust: #b84a2f;
+  --rust-light: #d4624a;
+  --cream: #ece6da;
+  --warm: #e8dfd0;
+  --muted: #7a7060;
+  --border: rgba(13,13,11,0.12);
+  --border-strong: rgba(13,13,11,0.25);
+}
+
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Syne', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CURSOR ─── */
+.c-dot {
+  width: 8px; height: 8px;
+  background: var(--rust);
+  border-radius: 50%;
+  position: fixed; z-index: 99999;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: width .25s, height .25s, background .25s;
+  mix-blend-mode: multiply;
+}
+.c-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--rust);
+  border-radius: 50%;
+  position: fixed; z-index: 99998;
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: width .3s, height .3s, opacity .3s;
+  opacity: 0.5;
+}
+.c-dot.big { width: 16px; height: 16px; }
+.c-ring.big { width: 56px; height: 56px; opacity: 0.8; }
+
+/* ─── LOADER ─── */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--ink);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 2rem;
+  transition: opacity .9s ease, visibility .9s;
+}
+#loader.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-wordmark {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  color: var(--bg);
+  letter-spacing: -0.02em;
+  overflow: hidden;
+}
+.loader-wordmark span {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: slideUp .7s cubic-bezier(.16,1,.3,1) forwards;
+}
+.loader-wordmark span:nth-child(2) { animation-delay: .08s; }
+.loader-wordmark span:nth-child(3) { animation-delay: .16s; }
+.loader-wordmark span:nth-child(4) { animation-delay: .24s; }
+.loader-wordmark span:nth-child(5) { animation-delay: .32s; }
+.loader-wordmark span:nth-child(6) { animation-delay: .40s; }
+.loader-wordmark span:nth-child(7) { animation-delay: .48s; }
+.loader-wordmark span:nth-child(8) { animation-delay: .56s; }
+.loader-wordmark span:nth-child(9) { animation-delay: .64s; }
+.loader-wordmark span:nth-child(10) { animation-delay: .72s; }
+.loader-wordmark span:nth-child(11) { animation-delay: .80s; }
+.loader-wordmark span:nth-child(12) { animation-delay: .88s; }
+@keyframes slideUp { to { transform: translateY(0); } }
+.loader-sub {
+  font-size: .65rem;
+  letter-spacing: .35em;
+  text-transform: uppercase;
+  color: rgba(242,237,230,.35);
+  opacity: 0;
+  animation: fadeIn .6s 1s forwards;
+}
+.loader-line-wrap {
+  width: 160px; height: 1px;
+  background: rgba(242,237,230,.12);
+  overflow: hidden;
+  opacity: 0; animation: fadeIn .4s .8s forwards;
+}
+.loader-line {
+  height: 100%; width: 0;
+  background: var(--rust);
+  animation: loadLine 1.4s .9s ease-out forwards;
+}
+@keyframes loadLine { to { width: 100%; } }
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* ─── NOISE TEXTURE ─── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity: 0.6;
+}
+
+/* ─── PROGRESS BAR ─── */
+.progress {
+  position: fixed; top: 0; left: 0; z-index: 9990;
+  height: 2px; width: 0;
+  background: var(--rust);
+  transition: width .08s linear;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 1.6rem 3rem;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: padding .4s, background .4s, border-color .4s;
+  border-bottom: 1px solid transparent;
+}
+nav.stuck {
+  padding: 1rem 3rem;
+  background: rgba(242,237,230,.96);
+  backdrop-filter: blur(14px);
+  border-color: var(--border);
+}
+.nav-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.25rem;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+.nav-logo em { font-style: italic; color: var(--rust); }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  position: relative;
+  transition: color .3s;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -3px; left: 0;
+  width: 0; height: 1px;
+  background: var(--rust);
+  transition: width .3s;
+}
+.nav-links a:hover { color: var(--rust); }
+.nav-links a:hover::after { width: 100%; }
+.nav-book {
+  background: var(--ink);
+  color: var(--bg) !important;
+  padding: .55rem 1.4rem;
+  font-size: .68rem !important;
+  font-weight: 700 !important;
+  letter-spacing: .15em !important;
+  transition: background .3s !important;
+}
+.nav-book:hover { background: var(--rust) !important; }
+.nav-book::after { display: none !important; }
+
+/* Hamburger */
+.burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+.burger span { width: 22px; height: 1.5px; background: var(--ink); transition: transform .3s, opacity .3s; display: block; }
+.burger.x span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.burger.x span:nth-child(2) { opacity: 0; }
+.burger.x span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* Mobile drawer */
+.mob-menu {
+  position: fixed; inset: 0; z-index: 998;
+  background: var(--ink);
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 2.5rem;
+  opacity: 0; transition: opacity .4s;
+}
+.mob-menu.open { opacity: 1; }
+.mob-menu a {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.5rem; font-style: italic;
+  color: var(--bg);
+  text-decoration: none;
+  transition: color .3s;
+}
+.mob-menu a:hover { color: var(--rust); }
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--border-strong);
+  position: relative; overflow: hidden;
+}
+
+.hero-left {
+  display: flex; flex-direction: column;
+  justify-content: center;
+  padding: 10rem 4rem 5rem 4rem;
+  border-right: 1px solid var(--border-strong);
+  position: relative; z-index: 2;
+}
+
+.hero-tag {
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .35em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 2.5rem;
+  display: flex; align-items: center; gap: .8rem;
+  opacity: 0; animation: riseIn .7s 2.1s forwards;
+}
+.hero-tag::before { content: ''; width: 28px; height: 1px; background: var(--rust); }
+
+.hero-h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(3.2rem, 6vw, 6.5rem);
+  line-height: .92;
+  letter-spacing: -0.02em;
+  opacity: 0; animation: riseIn .9s 2.3s forwards;
+}
+.hero-h1 em {
+  font-style: italic; color: var(--rust);
+  display: block;
+}
+
+.hero-desc {
+  margin-top: 2rem;
+  font-size: .82rem;
+  line-height: 1.9;
+  color: var(--muted);
+  max-width: 380px;
+  opacity: 0; animation: riseIn .7s 2.5s forwards;
+}
+
+.hero-btns {
+  margin-top: 3rem;
+  display: flex; gap: 1rem; flex-wrap: wrap;
+  opacity: 0; animation: riseIn .7s 2.7s forwards;
+}
+
+.btn-fill {
+  background: var(--ink); color: var(--bg);
+  padding: .9rem 2rem;
+  font-family: 'Syne', sans-serif;
+  font-size: .68rem; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  text-decoration: none; border: none; cursor: pointer;
+  transition: background .3s, transform .2s;
+  display: inline-block;
+}
+.btn-fill:hover { background: var(--rust); transform: translateY(-2px); }
+
+.btn-ghost {
+  background: transparent; color: var(--ink);
+  padding: .9rem 2rem;
+  font-family: 'Syne', sans-serif;
+  font-size: .68rem; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  text-decoration: none;
+  border: 1.5px solid var(--border-strong);
+  cursor: pointer;
+  transition: border-color .3s, color .3s, transform .2s;
+  display: inline-block;
+}
+.btn-ghost:hover { border-color: var(--rust); color: var(--rust); transform: translateY(-2px); }
+
+.hero-meta {
+  margin-top: 4rem;
+  display: flex; gap: 2.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 2.5rem;
+  opacity: 0; animation: riseIn .7s 2.9s forwards;
+}
+.hero-meta-item {}
+.hero-meta-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--rust);
+}
+.hero-meta-label {
+  font-size: .6rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: .2rem;
+}
+
+/* Hero right: mosaic */
+.hero-right {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0; animation: fadeIn .8s 1.9s forwards;
+}
+.hero-tile {
+  overflow: hidden;
+  position: relative;
+  border-left: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+.hero-tile:nth-child(1) { grid-column: 1; grid-row: 1 / 3; } /* tall left col */
+/* tile 4 needs no special span in 3x2 grid */
+.hero-tile img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform .7s ease, filter .5s;
+  filter: saturate(.85) contrast(1.05);
+}
+.hero-tile:hover img {
+  transform: scale(1.08);
+  filter: saturate(1.1) contrast(1.02);
+}
+.hero-tile-overlay {
+  position: absolute; inset: 0;
+  background: rgba(13,13,11,0);
+  display: flex; align-items: flex-end; padding: 1rem;
+  transition: background .4s;
+}
+.hero-tile:hover .hero-tile-overlay { background: rgba(13,13,11,.35); }
+.hero-tile-label {
+  font-size: .58rem; font-weight: 700;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--bg);
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .3s, transform .3s;
+}
+.hero-tile:hover .hero-tile-label { opacity: 1; transform: translateY(0); }
+
+/* scroll hint */
+.scroll-hint {
+  position: absolute; bottom: 2.5rem; left: 4rem; z-index: 3;
+  writing-mode: vertical-rl;
+  font-size: .58rem; font-weight: 600;
+  letter-spacing: .25em; text-transform: uppercase;
+  color: var(--muted);
+  display: flex; align-items: center; gap: .7rem;
+  opacity: 0; animation: riseIn .6s 3.2s forwards;
+}
+.scroll-hint::after {
+  content: ''; width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--rust), transparent);
+  animation: breathe 2s infinite;
+}
+@keyframes breathe { 0%,100% { opacity: 1; } 50% { opacity: .2; } }
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── TICKER ─── */
+.ticker {
+  background: var(--ink);
+  padding: .75rem 0;
+  overflow: hidden; white-space: nowrap;
+}
+.ticker-track {
+  display: inline-flex; gap: 3rem;
+  animation: tick 22s linear infinite;
+}
+.ticker-item {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem; font-style: italic;
+  color: var(--bg);
+  display: flex; align-items: center; gap: 2rem;
+}
+.ticker-sep { width: 4px; height: 4px; background: var(--rust); border-radius: 50%; opacity: .6; }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ─── SHARED SECTION STYLES ─── */
+.sec { padding: 9rem 4rem; position: relative; }
+.sec-label {
+  font-size: .6rem; font-weight: 700;
+  letter-spacing: .35em; text-transform: uppercase;
+  color: var(--rust);
+  display: flex; align-items: center; gap: .8rem;
+  margin-bottom: 1.2rem;
+}
+.sec-label::before { content: ''; width: 24px; height: 1px; background: var(--rust); }
+.sec-h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.2rem, 4vw, 3.8rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.sec-h2 em { font-style: italic; color: var(--rust); }
+
+/* ─── ABOUT ─── */
+#about {
+  background: var(--cream);
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 7rem; align-items: center;
+}
+.about-visual { position: relative; height: 680px; }
+.about-img-a {
+  position: absolute; right: 0; top: 0;
+  width: 72%; height: 78%;
+  object-fit: cover;
+  filter: saturate(.85) contrast(1.08);
+}
+.about-img-b {
+  position: absolute; left: 0; bottom: 0;
+  width: 52%; height: 48%;
+  object-fit: cover;
+  border: 5px solid var(--bg);
+  filter: saturate(.85) contrast(1.08);
+}
+.about-badge {
+  position: absolute; top: 50%; right: -1.5rem;
+  transform: translateY(-50%);
+  background: var(--rust); color: var(--bg);
+  padding: 1rem .7rem;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem; font-style: italic;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  transform: translateY(-50%) rotate(180deg);
+  letter-spacing: .05em;
+}
+.about-text {}
+.about-body {
+  margin-top: 2rem;
+  font-size: .82rem; line-height: 2;
+  color: var(--muted); max-width: 440px;
+}
+.about-pills {
+  margin-top: 2.5rem;
+  display: flex; flex-wrap: wrap; gap: .6rem;
+}
+.pill {
+  padding: .45rem 1rem;
+  border: 1px solid var(--border-strong);
+  font-size: .65rem; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink);
+  transition: background .3s, color .3s, border-color .3s, transform .2s;
+}
+.pill:hover { background: var(--rust); color: var(--bg); border-color: var(--rust); transform: translateY(-2px); }
+.about-cols {
+  margin-top: 3rem;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.about-col {
+  padding: 1.4rem 1.2rem;
+  border: 1px solid var(--border);
+  position: relative; overflow: hidden;
+  transition: border-color .3s, transform .3s;
+  cursor: default;
+}
+.about-col::before {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 2px; height: 0;
+  background: var(--rust);
+  transition: height .4s;
+}
+.about-col:hover { border-color: var(--rust); transform: translateY(-3px); }
+.about-col:hover::before { height: 100%; }
+.col-icon { font-size: 1rem; color: var(--rust); margin-bottom: .5rem; }
+.col-title { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.col-body { font-size: .67rem; color: var(--muted); line-height: 1.6; margin-top: .25rem; }
+
+/* ─── GALLERY ─── */
+#gallery {
+  background: var(--bg);
+  padding: 9rem 4rem;
+}
+.gallery-header {
+  display: flex; justify-content: space-between;
+  align-items: flex-end; margin-bottom: 4rem;
+}
+/* Masonry-like grid */
+.gallery-masonry {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .8rem;
+}
+.g-item {
+  overflow: hidden; position: relative;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+.g-item:nth-child(1) { grid-row: span 2; }
+.g-item:nth-child(3) { grid-column: span 2; }
+.g-item:nth-child(7) { grid-row: span 2; }
+.g-item img {
+  width: 100%; height: 100%; min-height: 200px;
+  object-fit: cover;
+  display: block;
+  filter: saturate(.75) contrast(1.1);
+  transition: transform .6s ease, filter .5s;
+}
+.g-item:nth-child(1) img,
+.g-item:nth-child(7) img { min-height: 420px; }
+.g-item:hover img { transform: scale(1.07); filter: saturate(1.05) contrast(1.02); }
+.g-cap {
+  position: absolute; inset: 0;
+  background: rgba(13,13,11,.65);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  opacity: 0; transition: opacity .35s;
+  gap: .5rem;
+}
+.g-item:hover .g-cap { opacity: 1; }
+.g-cap-icon { font-size: 1.3rem; color: var(--bg); }
+.g-cap-text { font-size: .6rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--bg); }
+/* filter tabs */
+.gallery-filters {
+  display: flex; gap: .5rem; flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+.g-filter {
+  padding: .4rem 1rem;
+  border: 1px solid var(--border-strong);
+  font-size: .62rem; font-weight: 700;
+  letter-spacing: .15em; text-transform: uppercase;
+  background: none; color: var(--ink);
+  cursor: pointer;
+  transition: background .3s, color .3s, border-color .3s;
+}
+.g-filter.active, .g-filter:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* ─── SERVICES ─── */
+#services {
+  background: var(--ink); color: var(--bg);
+  padding: 9rem 4rem;
+}
+#services .sec-label { color: var(--rust); }
+#services .sec-label::before { background: var(--rust); }
+#services .sec-h2 { color: var(--bg); }
+#services .sec-h2 em { color: var(--rust); }
+.svc-grid {
+  margin-top: 4rem;
+  display: grid; grid-template-columns: repeat(3,1fr);
+  border: 1px solid rgba(242,237,230,.08);
+}
+.svc-card {
+  padding: 2.5rem 2rem;
+  border: 1px solid rgba(242,237,230,.06);
+  transition: background .4s, transform .3s;
+  position: relative; overflow: hidden; cursor: default;
+}
+.svc-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0;
+  width: 0; height: 2px;
+  background: var(--rust);
+  transition: width .4s;
+}
+.svc-card:hover { background: rgba(242,237,230,.04); transform: translateY(-4px); }
+.svc-card:hover::after { width: 100%; }
+.svc-n {
+  font-family: 'DM Mono', monospace;
+  font-size: 3rem; color: rgba(242,237,230,.06);
+  line-height: 1; transition: color .4s;
+}
+.svc-card:hover .svc-n { color: rgba(184,74,47,.15); }
+.svc-icon {
+  width: 40px; height: 40px;
+  border: 1px solid rgba(242,237,230,.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .9rem; color: var(--rust);
+  margin: .8rem 0 1.2rem;
+  transition: background .3s, border-color .3s;
+}
+.svc-card:hover .svc-icon { background: var(--rust); color: var(--bg); border-color: var(--rust); }
+.svc-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem; font-style: italic;
+  color: var(--bg); margin-bottom: .7rem;
+}
+.svc-body { font-size: .72rem; line-height: 1.9; color: rgba(242,237,230,.5); }
+.svc-price { margin-top: 1.5rem; font-size: .62rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--rust); }
+
+/* ─── PROCESS ─── */
+#process {
+  background: var(--warm);
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 9rem 4rem;
+}
+.process-steps {
+  margin-top: 4rem;
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 1.5px;
+  border: 1.5px solid var(--border-strong);
+}
+.p-step {
+  padding: 2.5rem 2rem;
+  border: 1.5px solid var(--border-strong);
+  background: var(--warm);
+  transition: background .35s, transform .3s;
+  position: relative;
+}
+.p-step:hover { background: var(--bg); transform: translateY(-4px); }
+.p-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 3.5rem; font-style: italic;
+  color: rgba(13,13,11,.07); line-height: 1;
+  transition: color .4s;
+}
+.p-step:hover .p-num { color: rgba(184,74,47,.12); }
+.p-icon { font-size: 1.1rem; color: var(--rust); margin: .5rem 0 .8rem; }
+.p-title { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: .5rem; }
+.p-body { font-size: .72rem; color: var(--muted); line-height: 1.8; }
+
+/* ─── TESTIMONIALS ─── */
+#testimonials {
+  background: var(--bg);
+  padding: 9rem 4rem;
+}
+.testi-track {
+  margin-top: 4rem;
+  display: flex; gap: 1.2rem;
+  overflow-x: auto; padding-bottom: .5rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.testi-track::-webkit-scrollbar { display: none; }
+.t-card {
+  min-width: 320px; max-width: 320px;
+  border: 1px solid var(--border-strong);
+  padding: 2rem;
+  background: var(--cream);
+  scroll-snap-align: start;
+  transition: border-color .3s, transform .3s;
+  flex-shrink: 0;
+}
+.t-card:hover { border-color: var(--rust); transform: translateY(-4px); }
+.t-stars { color: var(--rust); font-size: .85rem; margin-bottom: 1rem; letter-spacing: .06em; }
+.t-text { font-size: .8rem; line-height: 1.9; color: var(--muted); font-style: italic; margin-bottom: 1.5rem; }
+.t-author { display: flex; align-items: center; gap: .8rem; }
+.t-av {
+  width: 38px; height: 38px;
+  background: var(--rust); color: var(--bg);
+  font-family: 'DM Serif Display', serif; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.t-name { font-size: .75rem; font-weight: 700; }
+.t-handle { font-size: .62rem; color: var(--muted); }
+
+/* ─── BOOKING ─── */
+#booking {
+  background: var(--cream);
+  border-top: 1px solid var(--border-strong);
+  padding: 9rem 4rem;
+}
+.book-grid {
+  display: grid; grid-template-columns: 1fr 1.3fr;
+  gap: 7rem; align-items: start;
+  margin-top: 4rem;
+}
+.book-info {}
+.book-info-desc { font-size: .82rem; line-height: 2; color: var(--muted); margin-top: 1.5rem; }
+.contact-list { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 1.1rem; }
+.c-item { display: flex; align-items: center; gap: 1rem; font-size: .75rem; color: var(--muted); }
+.c-icon {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border-strong);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .85rem; color: var(--rust); flex-shrink: 0;
+  transition: background .3s, color .3s;
+}
+.c-item:hover .c-icon { background: var(--rust); color: var(--bg); }
+.c-item a { color: inherit; text-decoration: none; transition: color .3s; }
+.c-item a:hover { color: var(--rust); }
+.socials { margin-top: 2.5rem; display: flex; gap: .8rem; }
+.soc {
+  width: 40px; height: 40px;
+  border: 1px solid var(--border-strong);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink); font-size: .85rem;
+  text-decoration: none;
+  transition: background .3s, color .3s, border-color .3s, transform .2s;
+}
+.soc:hover { background: var(--ink); color: var(--bg); transform: translateY(-3px); }
+
+/* Form */
+.book-form {}
+.f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.f-group { display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1rem; }
+.f-group.full { grid-column: 1/-1; }
+label { font-size: .58rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+input, select, textarea {
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  padding: .85rem 1rem;
+  color: var(--ink);
+  font-family: 'Syne', sans-serif;
+  font-size: .78rem;
+  outline: none;
+  transition: border-color .3s, background .3s;
+  width: 100%; appearance: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--rust);
+  background: var(--warm);
+}
+textarea { resize: none; height: 110px; }
+select option { background: var(--bg); }
+.f-submit {
+  margin-top: 1.5rem; width: 100%;
+  background: var(--ink); color: var(--bg);
+  padding: 1rem;
+  font-family: 'Syne', sans-serif;
+  font-size: .7rem; font-weight: 700;
+  letter-spacing: .22em; text-transform: uppercase;
+  border: none; cursor: pointer;
+  transition: background .3s, transform .2s;
+}
+.f-submit:hover { background: var(--rust); transform: translateY(-2px); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--ink);
+  padding: 5rem 4rem 2.5rem;
+  border-top: 1px solid rgba(242,237,230,.08);
+}
+.footer-top {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 4rem; margin-bottom: 4rem;
+}
+.f-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.6rem; font-style: italic;
+  color: var(--bg);
+}
+.f-logo span { color: var(--rust); }
+.f-tagline { font-size: .72rem; color: rgba(242,237,230,.4); line-height: 1.8; margin-top: .8rem; }
+.f-col h4 { font-size: .6rem; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; color: var(--rust); margin-bottom: 1.2rem; }
+.f-col ul { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+.f-col a { font-size: .72rem; color: rgba(242,237,230,.4); text-decoration: none; transition: color .3s; }
+.f-col a:hover { color: var(--bg); }
+.footer-bottom {
+  border-top: 1px solid rgba(242,237,230,.06);
+  padding-top: 2rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.f-copy { font-size: .62rem; color: rgba(242,237,230,.25); }
+
+/* ─── REVEAL ─── */
+.reveal { opacity: 0; transform: translateY(36px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+.reveal-l { opacity: 0; transform: translateX(-36px); transition: opacity .8s ease, transform .8s ease; }
+.reveal-l.in { opacity: 1; transform: none; }
+.reveal-r { opacity: 0; transform: translateX(36px); transition: opacity .8s ease, transform .8s ease; }
+.reveal-r.in { opacity: 1; transform: none; }
+
+/* ─── TILT ─── */
+.tilt { transform-style: preserve-3d; perspective: 800px; }
+
+/* ─── LIGHTBOX ─── */
+.lb {
+  display: none; position: fixed; inset: 0; z-index: 9000;
+  background: rgba(13,13,11,.95);
+  align-items: center; justify-content: center;
+}
+.lb.open { display: flex; }
+.lb img { max-width: 92vw; max-height: 92vh; object-fit: contain; }
+.lb-x {
+  position: absolute; top: 1.5rem; right: 2rem;
+  background: none; border: none; font-size: 1.8rem;
+  color: var(--bg); cursor: pointer;
+  transition: color .3s;
+}
+.lb-x:hover { color: var(--rust); }
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem; z-index: 9000;
+  background: var(--rust); color: var(--bg);
+  padding: .9rem 1.4rem;
+  font-size: .7rem; font-weight: 700; letter-spacing: .1em;
+  transform: translateX(130%);
+  transition: transform .45s cubic-bezier(.16,1,.3,1);
+}
+.toast.show { transform: none; }
+
+/* ─── MOBILE ─── */
+@media (max-width: 920px) {
+  nav { padding: 1.2rem 1.5rem; }
+  nav.stuck { padding: .9rem 1.5rem; }
+  .nav-links { display: none; }
+  .burger { display: flex; }
+  .mob-menu { display: flex; }
+
+  #hero { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; min-height: 100vh; }
+  .hero-left { padding: 7rem 1.5rem 3rem; border-right: none; border-bottom: 1px solid var(--border-strong); flex: none; }
+  .hero-right { height: 70vw; min-height: 280px; max-height: 420px; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+  .hero-tile:nth-child(1) { grid-column: 1; grid-row: 1 / 3; }
+  .hero-meta { flex-wrap: wrap; gap: 1.5rem; margin-top: 2rem !important; }
+  .scroll-hint { display: none; }
+
+  .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .about-visual { height: 340px; }
+  .about-cols { grid-template-columns: 1fr; }
+
+  .gallery-masonry { grid-template-columns: 1fr 1fr; }
+  .g-item:nth-child(1) { grid-row: span 1; }
+  .g-item:nth-child(3) { grid-column: span 1; }
+  .g-item:nth-child(7) { grid-row: span 1; }
+
+  .svc-grid { grid-template-columns: 1fr; }
+  .process-steps { grid-template-columns: 1fr 1fr; }
+  .book-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .f-row { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+  .sec { padding: 5rem 1.5rem; }
+  #gallery { padding: 5rem 1.5rem; }
+  #services { padding: 5rem 1.5rem; }
+  #booking { padding: 5rem 1.5rem; }
+  .gallery-header { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+}
+
+@media (max-width: 520px) {
+  .hero-h1 { font-size: 2.8rem; }
+  .gallery-masonry { grid-template-columns: 1fr; }
+  .g-item:nth-child(3) { grid-column: span 1; }
+  .process-steps { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Progress -->
+<div class="progress" id="prog"></div>
+
+<!-- Cursor -->
+<div class="c-dot" id="cd"></div>
+<div class="c-ring" id="cr"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-wordmark">
+    <span>E</span><span>b</span><span>u</span><span>k</span><span>a</span>
+    <span>&nbsp;</span>
+    <span>T</span><span>a</span><span>t</span><span>t</span><span>o</span><span>o</span>
+  </div>
+  <div class="loader-line-wrap"><div class="loader-line"></div></div>
+  <div class="loader-sub">Asaba &nbsp;·&nbsp; Lagos &nbsp;·&nbsp; Nigeria</div>
+</div>
+
+<!-- Lightbox -->
+<div class="lb" id="lb">
+  <button class="lb-x" id="lbx"><i class="fa-solid fa-xmark"></i></button>
+  <img id="lbimg" src="" alt="">
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">Booking Request Sent!</div>
+
+<!-- Mobile menu -->
+<div class="mob-menu" id="mobMenu">
+  <a href="#about" onclick="closeMenu()">About</a>
+  <a href="#gallery" onclick="closeMenu()">Gallery</a>
+  <a href="#services" onclick="closeMenu()">Services</a>
+  <a href="#process" onclick="closeMenu()">Process</a>
+  <a href="#booking" onclick="closeMenu()">Book Now</a>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nav-logo">Ebuka <em>Tattoo</em></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#booking" class="nav-book">Book Now</a></li>
+  </ul>
+  <div class="burger" id="burger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+
+  <!-- LEFT: text content -->
+  <div class="hero-left">
+    <p class="hero-tag">Asaba &amp; Lagos, Nigeria</p>
+    <h1 class="hero-h1">
+      Your story.<br>
+      <em>Our ink.</em><br>
+      Forever.
+    </h1>
+    <p class="hero-desc">Ebuka Tattoo crafts meaningful, lasting art on every skin tone. Fine line, realism, bold colour — executed with surgical precision and genuine care.</p>
+    <div class="hero-btns">
+      <a href="#booking" class="btn-fill">Book a Session</a>
+      <a href="#gallery" class="btn-ghost">See the Work</a>
+    </div>
+    <div class="hero-meta" style="margin-top:2.5rem;">
+      <div class="hero-meta-item">
+        <div class="hero-meta-num">600+</div>
+        <div class="hero-meta-label">Happy Clients</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-num">5&#9733;</div>
+        <div class="hero-meta-label">Avg Rating</div>
+      </div>
+      <div class="hero-meta-item">
+        <div class="hero-meta-num">5+</div>
+        <div class="hero-meta-label">Yrs Active</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: 3-col × 2-row mosaic — 5 tiles, col1 spans both rows -->
+  <div class="hero-right">
+    <!-- Tile 1: col1, spans row 1–2 (tall) -->
+    <div class="hero-tile" onclick="openLb('6028486092207623375.jpg')">
+      <img src="6028486092207623375.jpg" alt="Colour Rose">
+      <div class="hero-tile-overlay"><span class="hero-tile-label">Colour Realism</span></div>
+    </div>
+    <!-- Tile 2: col2, row1 -->
+    <div class="hero-tile" onclick="openLb('6028486092207623379.jpg')">
+      <img src="6028486092207623379.jpg" alt="Eye Tattoo">
+      <div class="hero-tile-overlay"><span class="hero-tile-label">Fine Line</span></div>
+    </div>
+    <!-- Tile 3: col3, row1 -->
+    <div class="hero-tile" onclick="openLb('6028486092207623369.jpg')">
+      <img src="6028486092207623369.jpg" alt="Blood Moon Tree">
+      <div class="hero-tile-overlay"><span class="hero-tile-label">Colour &amp; Realism</span></div>
+    </div>
+    <!-- Tile 4: col2, row2 -->
+    <div class="hero-tile" onclick="openLb('6028486092207623371.jpg')">
+      <img src="6028486092207623371.jpg" alt="Symbol of Hope">
+      <div class="hero-tile-overlay"><span class="hero-tile-label">Bold Lettering</span></div>
+    </div>
+    <!-- Tile 5: col3, row2 -->
+    <div class="hero-tile" onclick="openLb('6028486092207623368.jpg')">
+      <img src="6028486092207623368.jpg" alt="Lightning Neck">
+      <div class="hero-tile-overlay"><span class="hero-tile-label">Blackwork</span></div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">Scroll Down</div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <div class="ticker-item">Fine Line<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Colour Realism<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Portraits<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Blackwork<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Script &amp; Lettering<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Spine Tattoos<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Asaba &amp; Lagos<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Fine Line<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Colour Realism<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Portraits<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Blackwork<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Script &amp; Lettering<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Spine Tattoos<span class="ticker-sep"></span></div>
+    <div class="ticker-item">Asaba &amp; Lagos<span class="ticker-sep"></span></div>
+  </div>
+</div>
+
+<!-- ── ABOUT ── -->
+<section id="about" class="sec">
+  <div class="about-grid">
+    <div class="about-visual reveal-l">
+      <img class="about-img-a" src="6028486092207623381.jpg" alt="Client with butterfly tattoo">
+      <img class="about-img-b" src="6028486092207623378.jpg" alt="Chest tattoo">
+      <div class="about-badge">Ebuka Tattoo</div>
+    </div>
+    <div class="about-text reveal-r">
+      <p class="sec-label">Who We Are</p>
+      <h2 class="sec-h2">Art that <em>lives</em> on your skin.</h2>
+      <p class="about-body">Ebuka Tattoo is one of Nigeria's most sought-after tattoo studios — operating across Asaba and Lagos. We specialise in crafting deeply personal, technically precise artwork that honours every skin tone and every story.</p>
+      <p class="about-body" style="margin-top:.8rem">From a first tiny wrist piece to a full back masterpiece, our artist brings the same obsessive attention to detail, clean linework, and genuine care to every single session.</p>
+      <div class="about-pills">
+        <div class="pill">Fine Line</div>
+        <div class="pill">Colour Realism</div>
+        <div class="pill">Blackwork</div>
+        <div class="pill">Portraits</div>
+        <div class="pill">Script</div>
+        <div class="pill">Cover-Ups</div>
+        <div class="pill">Melanin Specialist</div>
+      </div>
+      <div class="about-cols">
+        <div class="about-col tilt">
+          <div class="col-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="col-title">Safe &amp; Sterile</div>
+          <div class="col-body">Hospital-grade equipment sterilized for every session.</div>
+        </div>
+        <div class="about-col tilt">
+          <div class="col-icon"><i class="fa-solid fa-star"></i></div>
+          <div class="col-title">All Skin Tones</div>
+          <div class="col-body">Expert in bold, visible results on deep melanin skin.</div>
+        </div>
+        <div class="about-col tilt">
+          <div class="col-icon"><i class="fa-solid fa-clock"></i></div>
+          <div class="col-title">Punctual</div>
+          <div class="col-body">Sessions start on time, every time. Your day matters.</div>
+        </div>
+        <div class="about-col tilt">
+          <div class="col-icon"><i class="fa-solid fa-heart"></i></div>
+          <div class="col-title">Aftercare</div>
+          <div class="col-body">Full healing guidance included with every piece.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GALLERY ── -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <div>
+      <p class="sec-label">Portfolio</p>
+      <h2 class="sec-h2">Ink that <em>speaks.</em></h2>
+    </div>
+    <a href="#booking" class="btn-fill">Start Your Piece</a>
+  </div>
+  <div class="gallery-filters reveal">
+    <button class="g-filter active" onclick="filterGallery(this,'all')">All Work</button>
+    <button class="g-filter" onclick="filterGallery(this,'fineline')">Fine Line</button>
+    <button class="g-filter" onclick="filterGallery(this,'colour')">Colour</button>
+    <button class="g-filter" onclick="filterGallery(this,'blackwork')">Blackwork</button>
+    <button class="g-filter" onclick="filterGallery(this,'lettering')">Lettering</button>
+  </div>
+  <div class="gallery-masonry reveal" id="galleryGrid">
+    <div class="g-item" data-cat="colour" onclick="openLb('6028486092207623375.jpg')">
+      <img src="6028486092207623375.jpg" alt="Rose Tattoo">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Colour Rose</span></div>
+    </div>
+    <div class="g-item" data-cat="fineline" onclick="openLb('6028486092207623379.jpg')">
+      <img src="6028486092207623379.jpg" alt="Eye Tattoo">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Eye Realism</span></div>
+    </div>
+    <div class="g-item" data-cat="blackwork" onclick="openLb('6028486092207623378.jpg')">
+      <img src="6028486092207623378.jpg" alt="Chest Crack">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Chest Scene</span></div>
+    </div>
+    <div class="g-item" data-cat="fineline" onclick="openLb('6028486092207623377.jpg')">
+      <img src="6028486092207623377.jpg" alt="Feather">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Fine Line Feather</span></div>
+    </div>
+    <div class="g-item" data-cat="blackwork" onclick="openLb('6028486092207623376.jpg')">
+      <img src="6028486092207623376.jpg" alt="Angel Money">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Angel &amp; Money</span></div>
+    </div>
+    <div class="g-item" data-cat="lettering" onclick="openLb('6028486092207623381.jpg')">
+      <img src="6028486092207623381.jpg" alt="Butterfly Script">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Butterfly Script</span></div>
+    </div>
+    <div class="g-item" data-cat="lettering" onclick="openLb('6028486092207623371.jpg')">
+      <img src="6028486092207623371.jpg" alt="Symbol of Hope">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Symbol of Hope</span></div>
+    </div>
+    <div class="g-item" data-cat="fineline" onclick="openLb('6028486092207623374.jpg')">
+      <img src="6028486092207623374.jpg" alt="Line Art Face">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Minimalist Line</span></div>
+    </div>
+    <div class="g-item" data-cat="colour" onclick="openLb('6028486092207623369.jpg')">
+      <img src="6028486092207623369.jpg" alt="Blood Moon Tree">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Blood Moon Tree</span></div>
+    </div>
+    <div class="g-item" data-cat="blackwork" onclick="openLb('6028486092207623368.jpg')">
+      <img src="6028486092207623368.jpg" alt="Lightning Neck">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Lightning Strike</span></div>
+    </div>
+    <div class="g-item" data-cat="lettering" onclick="openLb('6028486092207623373.jpg')">
+      <img src="6028486092207623373.jpg" alt="Faith Over Fear">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Faith Over Fear</span></div>
+    </div>
+    <div class="g-item" data-cat="blackwork" onclick="openLb('6028486092207623372.jpg')">
+      <img src="6028486092207623372.jpg" alt="DC Dream Chaser">
+      <div class="g-cap"><i class="g-cap-icon fa-solid fa-magnifying-glass-plus"></i><span class="g-cap-text">Dream Chaser</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="reveal">
+    <p class="sec-label">What We Do</p>
+    <h2 class="sec-h2">Our <em>services.</em></h2>
+  </div>
+  <div class="svc-grid reveal">
+    <div class="svc-card tilt">
+      <div class="svc-n">01</div>
+      <div class="svc-icon"><i class="fa-solid fa-pen-nib"></i></div>
+      <div class="svc-name">Fine Line Tattoos</div>
+      <div class="svc-body">Delicate, precise linework. Perfect for minimalist flowers, faces, spine scripts, and small art pieces with incredible detail.</div>
+      <div class="svc-price">From ₦25,000</div>
+    </div>
+    <div class="svc-card tilt">
+      <div class="svc-n">02</div>
+      <div class="svc-icon"><i class="fa-solid fa-droplet"></i></div>
+      <div class="svc-name">Colour Realism</div>
+      <div class="svc-body">Vibrant, true-to-life colour tattoos — roses, portraits, nature scenes. Stunning on all skin tones with lasting pigment.</div>
+      <div class="svc-price">From ₦50,000</div>
+    </div>
+    <div class="svc-card tilt">
+      <div class="svc-n">03</div>
+      <div class="svc-icon"><i class="fa-solid fa-user"></i></div>
+      <div class="svc-name">Portrait Realism</div>
+      <div class="svc-body">Photorealistic portraits of loved ones, celebrities, or pets — rendered in black & grey with extraordinary depth and likeness.</div>
+      <div class="svc-price">From ₦70,000</div>
+    </div>
+    <div class="svc-card tilt">
+      <div class="svc-n">04</div>
+      <div class="svc-icon"><i class="fa-solid fa-font"></i></div>
+      <div class="svc-name">Script &amp; Lettering</div>
+      <div class="svc-body">Custom calligraphy, bold block lettering, and flowing cursive. Your words made permanent — on arms, thighs, spines and more.</div>
+      <div class="svc-price">From ₦18,000</div>
+    </div>
+    <div class="svc-card tilt">
+      <div class="svc-n">05</div>
+      <div class="svc-icon"><i class="fa-solid fa-fill-drip"></i></div>
+      <div class="svc-name">Blackwork &amp; Bold</div>
+      <div class="svc-body">High-contrast blackwork designs — geometric patterns, bold traditional, and graphic art that cuts beautifully on dark skin.</div>
+      <div class="svc-price">From ₦35,000</div>
+    </div>
+    <div class="svc-card tilt">
+      <div class="svc-n">06</div>
+      <div class="svc-icon"><i class="fa-solid fa-layer-group"></i></div>
+      <div class="svc-name">Cover-Ups &amp; Large Pieces</div>
+      <div class="svc-body">Transform old tattoos or commission large-scale sleeves, back pieces, and chest plates across multiple planned sessions.</div>
+      <div class="svc-price">Consultation Required</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROCESS ── -->
+<section id="process">
+  <div class="reveal">
+    <p class="sec-label">How It Works</p>
+    <h2 class="sec-h2">From idea to <em>ink.</em></h2>
+  </div>
+  <div class="process-steps reveal">
+    <div class="p-step tilt">
+      <div class="p-num">01</div>
+      <div class="p-icon"><i class="fa-regular fa-message"></i></div>
+      <div class="p-title">Reach Out</div>
+      <div class="p-body">Contact us via our booking form, WhatsApp, or TikTok DM. Tell us your idea, placement, and rough size.</div>
+    </div>
+    <div class="p-step tilt">
+      <div class="p-num">02</div>
+      <div class="p-icon"><i class="fa-solid fa-pencil"></i></div>
+      <div class="p-title">Custom Design</div>
+      <div class="p-body">We create a bespoke stencil based on your concept — refined until you're fully satisfied before anything touches skin.</div>
+    </div>
+    <div class="p-step tilt">
+      <div class="p-num">03</div>
+      <div class="p-icon"><i class="fa-solid fa-calendar-check"></i></div>
+      <div class="p-title">Session Day</div>
+      <div class="p-body">Arrive relaxed. We place the stencil, you approve it, and we begin. Clean, sterile, professional — every time.</div>
+    </div>
+    <div class="p-step tilt">
+      <div class="p-num">04</div>
+      <div class="p-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="p-title">Aftercare</div>
+      <div class="p-body">We send you home with complete aftercare instructions so your tattoo heals perfectly and the colour lasts for years.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section id="testimonials">
+  <div class="reveal">
+    <p class="sec-label">Client Reviews</p>
+    <h2 class="sec-h2">What our clients <em>say.</em></h2>
+  </div>
+  <div class="testi-track reveal">
+    <div class="t-card tilt">
+      <div class="t-stars">★★★★★</div>
+      <div class="t-text">"Got my blood moon tree tattoo here and it's the most complimented piece I own. The colour work on my dark skin tone is absolutely fire. Ebuka is genuinely gifted."</div>
+      <div class="t-author">
+        <div class="t-av">C</div>
+        <div><div class="t-name">Chiamaka N.</div><div class="t-handle">Asaba, Nigeria</div></div>
+      </div>
+    </div>
+    <div class="t-card tilt">
+      <div class="t-stars">★★★★★</div>
+      <div class="t-text">"My fine line eye tattoo is so detailed — people keep asking if it's a sticker. The precision is unreal. Very clean studio, very professional artist."</div>
+      <div class="t-author">
+        <div class="t-av">O</div>
+        <div><div class="t-name">Obi M.</div><div class="t-handle">Lagos, Nigeria</div></div>
+      </div>
+    </div>
+    <div class="t-card tilt">
+      <div class="t-stars">★★★★★</div>
+      <div class="t-text">"The 'Symbol of Hope' piece on my arm is everything. Bold, clean, strong. Exactly what I described and more. I'll be back for a second session very soon."</div>
+      <div class="t-author">
+        <div class="t-av">D</div>
+        <div><div class="t-name">David E.</div><div class="t-handle">Asaba, Nigeria</div></div>
+      </div>
+    </div>
+    <div class="t-card tilt">
+      <div class="t-stars">★★★★★</div>
+      <div class="t-text">"I was scared it wouldn't show on my skin but the colour rose looks stunning — rich reds, deep greens. Ebuka clearly knows how to work on melanin-rich skin."</div>
+      <div class="t-author">
+        <div class="t-av">A</div>
+        <div><div class="t-name">Adaeze K.</div><div class="t-handle">Port Harcourt, Nigeria</div></div>
+      </div>
+    </div>
+    <div class="t-card tilt">
+      <div class="t-stars">★★★★★</div>
+      <div class="t-text">"Came in with a vague idea and left with a masterpiece. The 'With Pain Comes Strength' thigh piece is elegant and meaningful. Thank you for bringing my vision to life."</div>
+      <div class="t-author">
+        <div class="t-av">I</div>
+        <div><div class="t-name">Ifeoma O.</div><div class="t-handle">Abuja, Nigeria</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── BOOKING ── -->
+<section id="booking">
+  <div class="reveal">
+    <p class="sec-label">Get Inked</p>
+    <h2 class="sec-h2">Book your <em>session.</em></h2>
+  </div>
+  <div class="book-grid">
+    <div class="book-info reveal-l">
+      <p class="book-info-desc">Ready to wear your story forever? Fill out the form and we'll be in touch within 24 hours to lock in your session. Alternatively, reach out directly via WhatsApp or TikTok.</p>
+      <div class="contact-list">
+        <div class="c-item">
+          <div class="c-icon"><i class="fa-brands fa-whatsapp"></i></div>
+          <a href="https://wa.me/2349016246443" target="_blank">WhatsApp Us</a>
+        </div>
+        <div class="c-item">
+          <div class="c-icon"><i class="fa-brands fa-tiktok"></i></div>
+          <a href="https://www.tiktok.com/@ebukanwala" target="_blank">@ebukanwala</a>
+        </div>
+        <div class="c-item">
+          <div class="c-icon"><i class="fa-solid fa-location-dot"></i></div>
+          <span>Asaba &amp; Lagos, Nigeria</span>
+        </div>
+        <div class="c-item">
+          <div class="c-icon"><i class="fa-regular fa-clock"></i></div>
+          <span>Mon – Sat: 10:00 AM – 8:00 PM</span>
+        </div>
+      </div>
+      <div class="socials">
+        <a href="https://www.tiktok.com/@ebukanwala" class="soc" target="_blank"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="https://wa.me/2349016246443" class="soc" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+        <a href="https://www.instagram.com/ebukanwala" class="soc" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+      </div>
+    </div>
+    <div class="book-form reveal-r">
+      <div class="f-row">
+        <div class="f-group">
+          <label for="fn">First Name</label>
+          <input type="text" id="fn" placeholder="Your first name">
+        </div>
+        <div class="f-group">
+          <label for="ln">Last Name</label>
+          <input type="text" id="ln" placeholder="Your last name">
+        </div>
+      </div>
+      <div class="f-row">
+        <div class="f-group">
+          <label for="ph">WhatsApp Number</label>
+          <input type="tel" id="ph" placeholder="+234 xxx xxx xxxx">
+        </div>
+        <div class="f-group">
+          <label for="em">Email Address</label>
+          <input type="email" id="em" placeholder="your@email.com">
+        </div>
+      </div>
+      <div class="f-group">
+        <label for="svc">Service Type</label>
+        <select id="svc">
+          <option value="">Select a service...</option>
+          <option>Fine Line Tattoo</option>
+          <option>Colour Realism</option>
+          <option>Portrait Realism</option>
+          <option>Script &amp; Lettering</option>
+          <option>Blackwork &amp; Bold</option>
+          <option>Cover-Up</option>
+          <option>Full Sleeve</option>
+          <option>Back Piece</option>
+          <option>Other / Not Sure</option>
+        </select>
+      </div>
+      <div class="f-group">
+        <label for="plc">Body Placement</label>
+        <input type="text" id="plc" placeholder="e.g. Left forearm, spine, thigh...">
+      </div>
+      <div class="f-group">
+        <label for="msg">Describe Your Idea</label>
+        <textarea id="msg" placeholder="Tell us about your vision — style, size, reference, meaning, anything..."></textarea>
+      </div>
+      <button class="f-submit" onclick="submitForm()">
+        <i class="fa-regular fa-calendar-check" style="margin-right:.5rem"></i>
+        Send Booking Request
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="f-logo">Ebuka <span>Tattoo</span></div>
+      <p class="f-tagline">Premium tattoo artistry in Asaba and Lagos, Nigeria. Every piece is crafted with intention, precision, and respect for your skin.</p>
+      <div class="socials" style="margin-top:1.5rem">
+        <a href="https://www.tiktok.com/@ebukanwala" class="soc" target="_blank" style="border-color:rgba(242,237,230,.15);color:rgba(242,237,230,.5)"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="https://wa.me/2349016246443" class="soc" target="_blank" style="border-color:rgba(242,237,230,.15);color:rgba(242,237,230,.5)"><i class="fa-brands fa-whatsapp"></i></a>
+        <a href="https://www.instagram.com/ebukanwala" class="soc" target="_blank" style="border-color:rgba(242,237,230,.15);color:rgba(242,237,230,.5)"><i class="fa-brands fa-instagram"></i></a>
+      </div>
+    </div>
+    <div class="f-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Fine Line</a></li>
+        <li><a href="#services">Colour Realism</a></li>
+        <li><a href="#services">Blackwork</a></li>
+        <li><a href="#services">Script</a></li>
+        <li><a href="#services">Cover-Ups</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Navigate</h4>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
+        <li><a href="#booking">Book Now</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="https://wa.me/2349016246443">WhatsApp</a></li>
+        <li><a href="https://www.tiktok.com/@ebukanwala">TikTok</a></li>
+        <li><a href="https://www.instagram.com/ebukanwala">Instagram</a></li>
+        <li><a href="#booking">Book a Session</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="f-copy">© 2026 Ebuka Tattoo. All Rights Reserved. Asaba &amp; Lagos, Nigeria.</p>
+    <p class="f-copy" style="color:rgba(184,74,47,.5)">@ebukanwala</p>
+  </div>
+</footer>
+
+<script>
+/* ── LOADER ── */
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('gone'), 2000);
+});
+
+/* ── CURSOR ── */
+const cd = document.getElementById('cd');
+const cr = document.getElementById('cr');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cd.style.left = mx + 'px'; cd.style.top = my + 'px';
+});
+(function loop() {
+  rx += (mx - rx) * .13; ry += (my - ry) * .13;
+  cr.style.left = rx + 'px'; cr.style.top = ry + 'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button,.g-item,.hero-tile,.svc-card,.about-col,.p-step,.t-card,.pill,.soc').forEach(el => {
+  el.addEventListener('mouseenter', () => { cd.classList.add('big'); cr.classList.add('big'); });
+  el.addEventListener('mouseleave', () => { cd.classList.remove('big'); cr.classList.remove('big'); });
+});
+
+/* ── SCROLL ── */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('stuck', scrollY > 60);
+  const h = document.documentElement;
+  document.getElementById('prog').style.width = (scrollY / (h.scrollHeight - h.clientHeight) * 100) + '%';
+});
+
+/* ── MOBILE MENU ── */
+function toggleMenu() {
+  const m = document.getElementById('mobMenu');
+  const b = document.getElementById('burger');
+  const open = m.style.display === 'flex';
+  m.style.display = open ? 'none' : 'flex';
+  setTimeout(() => m.classList.toggle('open', !open), 10);
+  b.classList.toggle('x');
+}
+function closeMenu() {
+  const m = document.getElementById('mobMenu');
+  const b = document.getElementById('burger');
+  m.classList.remove('open');
+  b.classList.remove('x');
+  setTimeout(() => m.style.display = 'none', 400);
+}
+
+/* ── REVEAL ── */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) setTimeout(() => e.target.classList.add('in'), i * 70);
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el => io.observe(el));
+
+/* ── 3D TILT ── */
+document.querySelectorAll('.tilt').forEach(el => {
+  el.addEventListener('mousemove', e => {
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - .5) * 12;
+    const y = ((e.clientY - r.top) / r.height - .5) * -12;
+    el.style.transform = `perspective(700px) rotateX(${y}deg) rotateY(${x}deg) translateY(-3px)`;
+  });
+  el.addEventListener('mouseleave', () => el.style.transform = '');
+});
+
+/* ── GALLERY FILTER ── */
+function filterGallery(btn, cat) {
+  document.querySelectorAll('.g-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.g-item').forEach(item => {
+    const show = cat === 'all' || item.dataset.cat === cat;
+    item.style.display = show ? 'block' : 'none';
+    item.style.opacity = show ? '1' : '0';
+  });
+}
+
+/* ── LIGHTBOX ── */
+function openLb(src) {
+  document.getElementById('lbimg').src = src;
+  document.getElementById('lb').classList.add('open');
+}
+document.getElementById('lbx').onclick = () => document.getElementById('lb').classList.remove('open');
+document.getElementById('lb').addEventListener('click', e => {
+  if (e.target === document.getElementById('lb')) document.getElementById('lb').classList.remove('open');
+});
+
+/* ── FORM ── */
+function submitForm() {
+  const fn = document.getElementById('fn').value.trim();
+  const sv = document.getElementById('svc').value;
+  if (!fn || !sv) { alert('Please fill in your name and select a service.'); return; }
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+  ['fn','ln','ph','em','svc','plc','msg'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+}
+
+/* ── HERO PARALLAX ── */
+window.addEventListener('scroll', () => {
+  const hr = document.querySelector('.hero-right');
+  if (hr) hr.style.transform = `translateY(${scrollY * .12}px)`;
+});
+</script>
+</body>
+</html>
